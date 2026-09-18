@@ -44,6 +44,8 @@ let lastMouseMove = 0;
 let lastMiddleMouseDown = 0;
 let lastMouseX = 0;
 let lastMouseY = 0;
+let spaceDown = false;
+let spaceWasDown = false;
 let dragMouseX = 0;
 let dragMouseY = 0;
 let slidesPreviewX = 0;
@@ -56,7 +58,8 @@ slidesPreview.addEventListener("mousedown", (e) => {
             e.clientX >= window.innerWidth/5*2 ? prevSlideSoft() : nextSlideSoft();
         e.preventDefault();
     }
-    if (e.which == 1) {
+    spaceWasDown = spaceDown;
+    if (e.which == 1 && !spaceWasDown) {
         startDraggingSelected(e.target);
         e.preventDefault();
     }
@@ -64,7 +67,7 @@ slidesPreview.addEventListener("mousedown", (e) => {
     lastMouseY = e.clientY;
     dragMouseX = e.clientX;
     dragMouseY = e.clientY;
-    if (e.which == 2) lastMiddleMouseDown = Date.now();
+    if (e.which == 2 || (e.which == 1 && spaceWasDown)) lastMiddleMouseDown = Date.now();
 });
 slidesPreview.addEventListener("mousemove", (e) => {
     highlightHoverEl(e?.target);
@@ -74,8 +77,8 @@ slidesPreview.addEventListener("mousemove", (e) => {
         if (e.buttons == 1) which = 1;
         if (e.buttons == 4) which = 2;
     }
-    if (which == 2) dragSlidesPreview(e.clientX, e.clientY);
-    if (which == 1) dragSelected(e.clientX, e.clientY);
+    if (which == 2 || (which == 1 && spaceWasDown)) dragSlidesPreview(e.clientX, e.clientY);
+    if (which == 1 && !spaceWasDown) dragSelected(e.clientX, e.clientY);
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
     lastMiddleMouseDown = 0;
@@ -87,12 +90,12 @@ slidesPreview.addEventListener("mousemove", (e) => {
     }
 });
 slidesPreview.addEventListener("mouseup", (e) => {
-    if (e.which == 1) {
+    if (e.which == 1 && !spaceWasDown) {
         dragSelected(e.clientX, e.clientY);
         applyDrag();
         draggedElIdx = -1;
     }
-    if (e.which == 2) {
+    if (e.which == 2 || (e.which == 1 && spaceWasDown)) {
         dragSlidesPreview(e.clientX, e.clientY);
         if (lastMiddleMouseDown + 200 > Date.now()) {
             resetZoom();
@@ -230,8 +233,15 @@ function playNextAnimtionLoop() {
     }
 }
 
+function getInlineFile(filename) {
+    const match = cachedFileData[filename];
+    if (!match)
+        console.error(`Couldn't find FILE '${filename}'`);
+    return match;
+}
+
 function remapInlineFiles(text) {
-    return text.split("FILE(").map((e,i) => (i?cachedFileData[e.split(")")[0]] + e.replace(/^.*?\)/,''):e)).join("");
+    return text.split("FILE(").map((e,i) => (i?getInlineFile(e.split(")")[0]) + e.replace(/^.*?\)/,''):e)).join("");
 }
 
 function firefoxUnitsFix(div) {
@@ -1131,6 +1141,16 @@ function setupKeybinds() {
     if (e.key === 'Escape') {
         if (isPresenting)
             togglePresenting();
+    }
+    if (e.key === ' ') {
+        spaceDown = true;
+        slidesPreview.style.cursor = "grab";
+    }
+  });
+  document.addEventListener('keyup', e => {
+    if (e.key === ' ') {
+        spaceDown = false;
+        slidesPreview.style.cursor = "auto";
     }
   });
 
