@@ -1188,7 +1188,7 @@ function setupKeybinds() {
     }
   });
   window.onbeforeunload = function(){
-    if (projectModified)
+    if (projectModified && !isExport)
         return 'Are you sure you want to leave?';
   };
   liteModeCheck.onchange = (e) => isEditing = !liteModeCheck.checked;
