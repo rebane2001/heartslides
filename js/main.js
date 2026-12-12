@@ -783,6 +783,10 @@ function getSizeString(byteCount) {
     return `${(byteCount/1024/1024/1024).toFixed(2)} GB`;
 }
 
+function escapeHTML(html) {
+    return html.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
 async function exportProject() {
     let exportSummary = `[ Export summary ]\n`;
     await dumpSlideData();
@@ -798,7 +802,20 @@ async function exportProject() {
         const resText = await (await fetch(css, {cache: "no-store"})).text();
         return `\x3cstyle>\n${resText}\n\x3c/style>`;
     });
-    exportHtml = exportHtml.replace("const isEx"+"port = false;", "const isEx"+"port = true;");
+    let metadata = {};
+    try {
+        metadata = JSON.parse((allSlides[0].code.split("<!--META:")[1]?.split("-->")?.[0]) || "{}");
+    } catch (e) { console.error(e); }
+    let metaBlock = `<title>${escapeHTML(metadata?.title??PROJECT_NAME)} - heartslides</title>\n<meta property="og:title" content="${escapeHTML(metadata?.title??PROJECT_NAME)}">\n`;
+    if (metadata?.description)
+        metaBlock += `<meta property="description" content="${escapeHTML(metadata.description)}">\n<meta property="og:description" content="${escapeHTML(metadata.description)}">\n`;
+    if (metadata?.fediverseCreator)
+        metaBlock += `<meta name="fediverse:creator" content="${escapeHTML(metadata.fediverseCreator)}">\n`;
+    if (metadata?.customHTML)
+        metaBlock += metadata.customHTML;
+    metaBlock += `<meta content="${metadata?.color||'#008000'}" name="theme-color" />\n`;
+    metaBlock += '<meta property="og:site_name" content="heartslides">\n';
+    exportHtml = exportHtml.replace("const isEx"+"port = false;", "const isEx"+"port = true;").replace("not-export", "export").replace(/<!-- BEGIN META.*?END META -->/sm, metaBlock);
     const time_baseDone = Date.now();
     exportSummary += `Base HTML: ${getSizeString(exportHtml.length)}\n`;
     const exportedData = {allSlides: allSlides.map(e=>({...e,state:null})), cachedSlidePreviews, cachedFileData, renderedSlides};
@@ -892,7 +909,7 @@ async function renderSlides() {
         }
     }
     track.stop();
-    
+
     slidesPreviewDiv.style.scale = null;
     togglePresenting(true);
 }
@@ -904,8 +921,10 @@ function getEditor() {
 }
 
 function updateProjectModified(setModified) {
-    if (projectModified != setModified)
+    if (projectModified != setModified && !isExport)
         document.title = `${setModified?'*':''}${PROJECT_NAME} - heartslides`;
+    if (setModified && isExport && document.title[0] != "*")
+        document.title = `*${document.title}`;
     projectModified = setModified;
 }
 
