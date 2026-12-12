@@ -417,7 +417,7 @@ let currentSlideIdx = 1;
 let previewSlideIdx = 1;
 const SLIDE_TEMPLATE = {name:"",id:"TEMPLATE",code:"<h1>Title</h1>\n<p>text</p>\n<style>.body.SLIDE {\n  \n}</style>",state:null}
 let allSlides = [
-    {name:"global",id:"global",code:"<style>.body {\n  \n}</style>",state:null},
+    {name:"global",id:"global",code:"<style>@scope (:root) to (.reset) { .body {\n  \n}}</style>",state:null},
 ];
 
 let lastPreviewUpdate = 0;
@@ -753,7 +753,7 @@ function openPresenterView() {
     presenterWindow.setInterval(()=>{
         if (currentSlideIdx <= 1) presenterTimer = Date.now();
         const presenterSeconds = (Date.now()-presenterTimer)/1000;
-        presenterWindow.document.querySelector("#timer").innerText = `${(presenterSeconds/60/60).toFixed().padStart(2,0)}:${((presenterSeconds/60)%60).toFixed().padStart(2,0)}:${(presenterSeconds%60).toFixed().padStart(2,0)}`;
+        presenterWindow.document.querySelector("#timer").innerText = `${Math.floor(presenterSeconds/60/60).toFixed().padStart(2,0)}:${Math.floor((presenterSeconds/60)%60).toFixed().padStart(2,0)}:${Math.floor(presenterSeconds%60).toFixed().padStart(2,0)}`;
     },1000)
     updateNextSlidePreview();
 }
@@ -839,11 +839,18 @@ async function exportProject() {
 }
 
 async function renderSlides() {
+    if (!("RestrictionTarget" in window))
+        return alert("Warning: Your browser does not support RestrictionTarget. This means that rendering slide previews for the presenter view will be skipped.");
     togglePresenting(true);
     slidesPreviewDiv.style.scale = "none";
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-        preferCurrentTab: true,
-    });
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+            preferCurrentTab: true,
+        });
+    } catch {
+        return alert("Warning: Couldn't start screen capture. This means that rendering slide previews for the presenter view will be skipped.");
+    }
     const [track] = stream.getVideoTracks();
     const restrictionTarget = await RestrictionTarget.fromElement(slidesPreviewDiv);
     await track.restrictTo(restrictionTarget);
@@ -884,6 +891,8 @@ async function renderSlides() {
            console.error(`Error while rendering ${renderIndex}`);
         }
     }
+    track.stop();
+    
     slidesPreviewDiv.style.scale = null;
     togglePresenting(true);
 }
@@ -905,13 +914,17 @@ let projectFile;
 let projectDir;
 let filesDir;
 
-async function dumpSlideData() {
-    const data = {
+function getProjectJson() {
+    return {
         name: PROJECT_NAME,
         version: 1.1,
         allSlides: allSlides.map(e=>({...e,state:null})),
         cachedSlidePreviews
-    }
+    };
+}
+
+async function dumpSlideData() {
+    const data = getProjectJson();
     const writable = await projectFile.createWritable();
     await writable.write(JSON.stringify(data));
     await writable.close();
@@ -1010,9 +1023,18 @@ async function openProjectZip() {
     */
 }
 
+function fillZipFromExport(zip) {
+    zip.file("project.json", JSON.stringify(getProjectJson()));
+    for (const [k,v] of Object.entries(cachedFileData))
+        zip.file(`files/${k}`, v.split("base64,")[1], {base64: true});
+}
+
 async function createProjectZip() {
     const zip = new JSZip();
-    await recurseZipFolder(zip, projectDir, "");
+    if (isExport)
+        fillZipFromExport(zip);
+    else
+        await recurseZipFolder(zip, projectDir, "");
     return await zip.generateAsync({type:"blob"});
 }
 
