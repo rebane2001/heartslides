@@ -304,6 +304,13 @@
             background: #FFF4;
             z-index: 100;
         }
+
+        body.not-export {
+            .exportonly { display: none }
+        }
+        body.export {
+            .exporthide { display: none }
+        }
     </style>
 </head>
 <body class="not-export">
@@ -311,14 +318,18 @@
     <p style="position:absolute;top:50%;left:50%;translate:-50% -50%;font-size:128px;margin: 0;z-index:10;" id="slides-loading">Loading...</p>
     <slides-top style="background: green;grid-area: top">
         <span>heartslides</span>
-        <button onclick=nameProject()>Name</button>
-        <button onclick=saveProject()>Save Project</button>
-        <button onclick=openProjectZip()>Open Project Zip</button>
+        <button class="exportonly" onclick=aboutHeartslides()>About Heartslides</button>
+        <button class="exporthide" onclick=nameProject()>Name</button>
+        <button class="exporthide" onclick=saveProject()>Save Project</button>
+        <button class="exporthide" onclick=openProjectZip()>Open Project Zip</button>
         <button onclick=downloadProjectZip()>Save Project Zip</button>
-        <button onclick=exportProject()>Export Project HTML</button>
+        <button class="exporthide" onclick=exportProject()>Export Project HTML</button>
         <button onclick=resetZoom()>Reset Zoom</button>
         <button onclick=togglePresenting()>Present</button>
+        <button class="exportonly" onclick=togglePresenting(true)>Present (no fullscreen)</button>
         <button onclick=openPresenterView()>Presenter View</button>
+        <!--<button class="exportonly" onclick=prevSlideSoft()>Prev</button>
+        <button class="exportonly" onclick=nextSlideSoft()>Next</button>-->
         <label><input type="checkbox" name="lite-mode" id="lite-mode">view-only mode</label>
     </slides-top>
     <slides-aside>
@@ -343,7 +354,7 @@
         <div style="flex:1"></div>
         <note-area></note-area>
     </lite-bar>
-    <slides-bottom style="background: pink;grid-area: bottom"><span>lyra rebane</span><span style="margin-left:auto" id="statusText"></span></slides-bottom>
+    <slides-bottom style="background: pink;grid-area: bottom"><span id="projectTitle">PROJECT_TITLE</span><span style="margin-left:auto" id="statusText"></span></slides-bottom>
 </main>
 <slides-overlay style="display:none"><button onclick=prevSlideSoft()>&lt;</button><button onclick=nextSlideSoft()>&gt;</button><button onclick=togglePresenting()>X</button></slides-overlay>
 <script type="text/javascript" src="js/main.js"></script>

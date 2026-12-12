@@ -9,6 +9,7 @@ const exportData = '';
 const isFirefox = /firefox/i.test(navigator.userAgent);
 
 const statusText = document.querySelector("#statusText");
+const projectTitle = document.querySelector("#projectTitle");
 const loadingText = document.querySelector("#slides-loading");
 const liteModeCheck = document.querySelector("#lite-mode");
 const slidesOverlay = document.querySelector("slides-overlay");
@@ -815,7 +816,7 @@ async function exportProject() {
         metaBlock += metadata.customHTML;
     metaBlock += `<meta content="${metadata?.color||'#008000'}" name="theme-color" />\n`;
     metaBlock += '<meta property="og:site_name" content="heartslides">\n';
-    exportHtml = exportHtml.replace("const isEx"+"port = false;", "const isEx"+"port = true;").replace("not-export", "export").replace(/<!-- BEGIN META.*?END META -->/sm, metaBlock);
+    exportHtml = exportHtml.replace("const isEx"+"port = false;", "const isEx"+"port = true;").replace("not-export", "export").replace("PROJECT_"+"TITLE", escapeHTML(metadata?.title??PROJECT_NAME)).replace(/<!-- BEGIN META.*?END META -->/sm, metaBlock);
     const time_baseDone = Date.now();
     exportSummary += `Base HTML: ${getSizeString(exportHtml.length)}\n`;
     const exportedData = {allSlides: allSlides.map(e=>({...e,state:null})), cachedSlidePreviews, cachedFileData, renderedSlides};
@@ -921,8 +922,10 @@ function getEditor() {
 }
 
 function updateProjectModified(setModified) {
-    if (projectModified != setModified && !isExport)
+    if (projectModified != setModified && !isExport) {
         document.title = `${setModified?'*':''}${PROJECT_NAME} - heartslides`;
+        projectTitle.innerText = PROJECT_NAME;
+    }
     if (setModified && isExport && document.title[0] != "*")
         document.title = `*${document.title}`;
     projectModified = setModified;
@@ -1150,6 +1153,10 @@ function togglePresenting(noFullscreen) {
         if (document.fullscreenElement)
             document.exitFullscreen();
     }
+}
+
+function aboutHeartslides() {
+    window.open("https://lyra.horse/heartslides/");
 }
 
 function setupKeybinds() {
