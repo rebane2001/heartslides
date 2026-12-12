@@ -418,7 +418,7 @@ let currentSlideIdx = 1;
 let previewSlideIdx = 1;
 const SLIDE_TEMPLATE = {name:"",id:"TEMPLATE",code:"<h1>Title</h1>\n<p>text</p>\n<style>.body.SLIDE {\n  \n}</style>",state:null}
 let allSlides = [
-    {name:"global",id:"global",code:"<style>@scope (:root) to (.reset) { .body {\n  \n}}</style>",state:null},
+    {name:"global",id:"global",code:"<style>@scope (:root) to (.reset) { .body {\n  background: #FFF;\n}}</style>",state:null},
 ];
 
 let lastPreviewUpdate = 0;
