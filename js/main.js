@@ -816,7 +816,7 @@ async function exportProject() {
         metaBlock += metadata.customHTML;
     metaBlock += `<meta content="${metadata?.color||'#008000'}" name="theme-color" />\n`;
     metaBlock += '<meta property="og:site_name" content="heartslides">\n';
-    exportHtml = exportHtml.replace("const isEx"+"port = false;", "const isEx"+"port = true;").replace("not-export", "export").replace("PROJECT_"+"TITLE", escapeHTML(metadata?.title??PROJECT_NAME)).replace(/<!-- BEGIN META.*?END META -->/sm, metaBlock);
+    exportHtml = exportHtml.replace("const isEx"+"port = false;", "const isEx"+"port = true;").replace("\"not-export\"", "export").replace("PROJECT_"+"TITLE", escapeHTML(metadata?.title??PROJECT_NAME)).replace(/<!-- BEGIN META.*?END META -->/sm, metaBlock);
     const time_baseDone = Date.now();
     exportSummary += `Base HTML: ${getSizeString(exportHtml.length)}\n`;
     const exportedData = {allSlides: allSlides.map(e=>({...e,state:null})), cachedSlidePreviews, cachedFileData, renderedSlides};
