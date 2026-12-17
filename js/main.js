@@ -418,7 +418,7 @@ let currentSlideIdx = 1;
 let previewSlideIdx = 1;
 const SLIDE_TEMPLATE = {name:"",id:"TEMPLATE",code:"<h1>Title</h1>\n<p>text</p>\n<style>.body.SLIDE {\n  \n}</style>",state:null}
 let allSlides = [
-    {name:"global",id:"global",code:"<style>@scope (:root) to (.reset) { .body {\n  background: #FFF;\n}}</style>",state:null},
+    {name:"global",id:"global",code:"<!--META:\n{\n  \"title\": \"My epic talk\",\n  \"description\": \"My epic talk about epic stuff.\"\n}\n-->\n\n<!--NOTE:\n<p>\n  <b>My epic talk</b><br>\n  <i>presented @ school on 2026-12-12</i><br>\n  <i>by Laura Reborne</i><br>\n</p>\n<p>My epic talk about epic stuff.</p>\n-->\n\n<style>@scope (:root) to (.reset) { .body {\n  background: #FFF;\n}}</style>\n",state:null},
 ];
 
 let lastPreviewUpdate = 0;
