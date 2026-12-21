@@ -8,6 +8,7 @@ const exportData = '';
 
 const isFirefox = /firefox/i.test(navigator.userAgent);
 
+const animationManager = document.querySelector("#animationManager");
 const statusText = document.querySelector("#statusText");
 const projectTitle = document.querySelector("#projectTitle");
 const loadingText = document.querySelector("#slides-loading");
@@ -1157,6 +1158,54 @@ function togglePresenting(noFullscreen) {
 
 function aboutHeartslides() {
     window.open("https://lyra.horse/heartslides/");
+}
+
+let currentAnimationsArr;
+function showAnimationManager() {
+    const animationsList = animationManager.querySelector("animations-list");
+    animationsList.innerText = '';
+    currentAnimationsArr = [...new Set(editor.state.doc.toString().match(/.anim-[0-9]+/g))].sort((a,b)=>parseInt(a.split('-')[1],10)-parseInt(b.split('-')[1],10));
+    currentAnimationsArr.forEach((e,i)=>{
+        const el = document.createElement("animations-list-item");
+        el.innerText = e;
+        el.dataset.idx = i;
+        el.draggable = true;
+        el.addEventListener("dragstart", (event) =>
+            event.dataTransfer.setData("text/plain", `anim-item/${i}`),
+        );
+        el.addEventListener("dragenter", (ev) => {
+            el.classList.add("dragTarget");
+            ev.preventDefault();
+        });
+        el.addEventListener("dragleave", (ev) => {
+            el.classList.remove("dragTarget");
+            ev.preventDefault();
+        });
+        el.addEventListener("dragend", (ev) => {
+            el.classList.remove("dragTarget");
+            ev.preventDefault();
+        });
+        el.addEventListener("drop", (ev) => {
+            el.classList.remove("dragTarget");
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            if (!data.startsWith("anim-item/")) return;
+            const sourceIdx = parseInt(data.split("/")[1]);
+            animationsList.moveBefore(animationsList.querySelector(`[data-idx="${sourceIdx}"]`), el);
+        });
+        animationsList.appendChild(el);
+    });
+    animationManager.showModal();
+}
+
+function applyAnimationChanges() {
+    if (!currentAnimationsArr) return;
+    const animationsList = animationManager.querySelector("animations-list");
+    const newAnimationsArr = [...animationsList.querySelectorAll("animations-list-item")].map(e=>currentAnimationsArr[e.dataset.idx]);
+    const oldDoc = editor.state.doc.toString();
+    editor.dispatch({changes:{from:0,to:oldDoc.length,insert:oldDoc.replace(/.anim-[0-9]+/g, e => currentAnimationsArr[newAnimationsArr.indexOf(e)])}});
+    animationManager.close();
+    currentAnimationsArr = undefined;
 }
 
 function setupKeybinds() {

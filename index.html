@@ -251,6 +251,7 @@
         }
 
         slides-top {
+            --bg: green;
             display: flex;
             color: white;
             align-items: center;
@@ -258,13 +259,15 @@
             &>span:first-child {
                 margin-left: 8px;
             }
+        }
+        slides-top, slides-bottom {
             button {
                 background: none;
                 color: #FFF;
                 border: 1px solid #FFF;
                 cursor:pointer;
                 &:hover {
-                    color: green;
+                    color: var(--bg);
                     background: #FFF;
                 }
             }
@@ -272,13 +275,14 @@
 
         slides-bottom {
             display: flex;
+            --bg: pink;
             color: green;
             align-items: center;
             gap: 8px;
-            &>span:first-child {
+            &>:first-child {
                 margin-left: 8px;
             }
-            &>span:last-child {
+            &>:last-child {
                 margin-right: 8px;
             }
         }
@@ -305,6 +309,42 @@
             z-index: 100;
         }
 
+        #animationManager {
+            align-items: center;
+            overflow-y: clip;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            border: 1px solid #EEE;
+            border-top: none;
+            padding: 8px;
+            min-width: 400px;
+            p { margin:0 }
+            animations-list {
+                display: flex;
+                gap: 8px;
+                padding: 8px;
+                outline: 1px solid #EEE;
+                animations-list-item {
+                    position: relative;
+                    display: flex;
+                    outline: 2px solid #888;
+                    &.dragTarget {
+                        &::after {
+                            content: "";
+                            position: absolute;
+                            top: 0;
+                            left:-5px;
+                            bottom:0;
+                            width: 2px;
+                            background: #44F;
+                            box-shadow: 0 0 4px 2px #44F8;
+                            z-index: 1;
+                        }
+                    }
+                }
+            }
+        }
+
         body.not-export {
             .exportonly { display: none }
         }
@@ -314,6 +354,12 @@
     </style>
 </head>
 <body class="not-export">
+<dialog closedby=any id="animationManager">
+    <p>Animations manager</p>
+    <p>todo: support for playOnAnim, support for snip- expressions</p>
+    <animations-list></animations-list>
+    <button onclick=applyAnimationChanges()>Apply</button>
+</dialog>
 <main class="slide-editor">
     <p style="position:absolute;top:50%;left:50%;translate:-50% -50%;font-size:128px;margin: 0;z-index:10;" id="slides-loading">Loading...</p>
     <slides-top style="background: green;grid-area: top">
@@ -355,7 +401,7 @@
         <div style="flex:1"></div>
         <note-area></note-area>
     </lite-bar>
-    <slides-bottom style="background: pink;grid-area: bottom"><span id="projectTitle">PROJECT_TITLE</span><span style="margin-left:auto" id="statusText"></span></slides-bottom>
+    <slides-bottom style="background: pink;grid-area: bottom"><span id="projectTitle">PROJECT_TITLE</span><span style="margin-left:auto" id="statusText"></span><button class="exporthide" onclick=showAnimationManager()>anim. manager</button></slides-bottom>
 </main>
 <slides-overlay style="display:none"><button onclick=prevSlideSoft()>&lt;</button><button onclick=nextSlideSoft()>&gt;</button><button onclick=togglePresenting()>X</button></slides-overlay>
 <script type="text/javascript" src="js/main.js"></script>

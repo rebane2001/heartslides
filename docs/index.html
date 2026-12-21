@@ -692,6 +692,7 @@ ruler-v { display:block;position:absolute;width:10px;height:1000px;background:#F
     <p>Then the div will be invisible at first, then fade in upon a click, and then fade out upon another click.</p>
     <p>The current animation number is shown in the bottom-right of the page.</p>
     <p>To cycle through animations while working on projects, either click on the current slide on the left sidebar, or press ctrl+shift+f to present and use the arrow keys.</p>
+    <p>If you need to re-arrange animation order, there is a WIP feature for it which you can use with the <strong>anim. manager</strong> button. Don't expect it to be perfect but it should work.</p>
     <h4 id="animating-videos">Animating videos</h4>
     <p>You can use the <strong>playOnAnim*</strong> class to (re)start playing a video on a specific animation.</p>
     <p>For example, <code>&lt;video class="playOnAnim2" src="FILE(video.mp4)"&gt;&lt;/video&gt;</code> would start playing the video on animation 2.</p>
@@ -872,6 +873,8 @@ function &lt;Snip-highlight from=1 to=2&gt;importantFunction()&lt;/snip-highligh
         <li>You can look at the slides from <a href="https://lyra.horse/slides/">my previous talks</a> to figure out how to do certain things.</li>
         <li>This is a HTML slides editor that <strong>intentionally allows unrestricted code execution</strong>. Treat opening untrusted projects as the equivalent of executing untrusted JS.</li>
         <li>The slides are hardcoded to run at a resolution of <strong>768x432</strong>. This is so that the browser default font sizes and other styles will have good visibility for people in the back or with poor eyesight. Of course, the slides will work on any resolution display, e.g. text will still look sharp even on a 4K screen.</li>
+        <li>I recommend testing your slides on the same resolution you will be presenting them. Sometimes some browsers <i>*cough* chrome *cough*</i> will render certain animations and CSS differently depending on the resolution.</li>
+        <li>The HTML parser regex in the editor kinda sucks. Thus, avoid writing &lt;[a-z] in the text nodes, e.g. in style/script tags. An exception is CSS types (e.g. &lt;integer&gt;), which have a hardcoded edge case in the code. Also avoid using &gt; in attributes, e.g. instead of &lt;foo bar="&gt;"&gt; write &lt;foo bar="&amp;gt;"&gt;</li>
         <li>The editor part of heartslides is designed to be usable on Chrome and Firefox. The HTML exports <i>should</i> also work fine on Safari.</li>
         <li>The HTML exports are designed to work both on desktop and mobile.</li>
         <li>The HTML exports do not prune unused files. Download the project zip and make sure it doesn't have any files you do not want to appear in the export.</li>
