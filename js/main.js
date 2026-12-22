@@ -53,7 +53,7 @@ let dragMouseY = 0;
 let slidesPreviewX = 0;
 let slidesPreviewY = 0;
 slidesPreview.addEventListener("mousedown", (e) => {
-    if (liteModeCheck)
+    if (liteModeCheck.checked)
         return;
     if (isPresenting && (e.which == 1 || e.which == 3)) {
         if (slidesPreview.querySelector("enable-interaction"))
