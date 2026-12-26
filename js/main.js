@@ -53,8 +53,6 @@ let dragMouseY = 0;
 let slidesPreviewX = 0;
 let slidesPreviewY = 0;
 slidesPreview.addEventListener("mousedown", (e) => {
-    if (liteModeCheck.checked)
-        return;
     if (isPresenting && (e.which == 1 || e.which == 3)) {
         if (slidesPreview.querySelector("enable-interaction"))
             return;
@@ -64,6 +62,8 @@ slidesPreview.addEventListener("mousedown", (e) => {
             e.clientX >= window.innerWidth/5*2 ? prevSlideSoft() : nextSlideSoft();
         e.preventDefault();
     }
+    if (liteModeCheck.checked)
+        return;
     spaceWasDown = spaceDown;
     if (e.which == 1 && !spaceWasDown) {
         startDraggingSelected(e.target);
